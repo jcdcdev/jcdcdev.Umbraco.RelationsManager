@@ -1,4 +1,6 @@
 ﻿import {UmbEntryPointOnInit} from "@umbraco-cms/backoffice/extension-api";
+import {UMB_AUTH_CONTEXT} from "@umbraco-cms/backoffice/auth";
+import {client} from "./api";
 import {RELATION_TYPE_TREE_ITEM_TYPE, RELATION_TYPE_TREE_ROOT_ITEM_TYPE} from "./tree/types.ts";
 import RelationTypeRepository from "./repository/relation-type.repository.ts";
 import "./components/create-relation-editor.ts";
@@ -106,4 +108,12 @@ export const onInit: UmbEntryPointOnInit = (_host, extensionRegistry) => {
 	extensionRegistry.registerMany([
 		...manifests
 	]);
+	_host.consumeContext(UMB_AUTH_CONTEXT, async (_auth) => {
+		if (!_auth) {
+			console.error('No auth context found');
+			return;
+		}
+
+		_auth.configureClient(client);
+	});
 };
